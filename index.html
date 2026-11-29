@@ -1047,13 +1047,12 @@
         const { precioPorGramo } = getParametrosGasActuales();
         const costoGas = (minutos * gasGMin) * precioPorGramo;
 
-        const total = costoInsumos + costoGas;
-        const porUnidad = cantidadPanes > 0 ? (total / cantidadPanes) : 0;
+        const total = parseNum(costoInsumos + costoGas, 0);
+        const porUnidad = cantidadPanes > 0 ? parseNum(total / cantidadPanes, 0) : 0;
 
         return { insumos: costoInsumos, gas: costoGas, minutos, total, porUnidad };
     }
 
-    // Calcula el costo histórico de una venta sin alterar ventas anteriores cuando cambian gas/insumos/recetas
     function obtenerCostoHistoricoVenta(mov, cantidadOverride = null) {
         const cantVenta = parseNum(mov.cantidad, 0);
         const cantObjetivo = cantidadOverride !== null ? parseNum(cantidadOverride, 0) : cantVenta;
@@ -1061,18 +1060,18 @@
         if (mov.costoProduccionTotal !== undefined && mov.costoProduccionTotal !== null) {
             const costoGuardado = parseNum(mov.costoProduccionTotal, 0);
             if (cantVenta > 0 && cantidadOverride !== null) {
-                return (costoGuardado / cantVenta) * cantObjetivo;
+                return parseNum((costoGuardado / cantVenta) * cantObjetivo, 0);
             }
             return costoGuardado;
         }
 
         if (mov.costoUnitarioSnapshot !== undefined && mov.costoUnitarioSnapshot !== null) {
-            return parseNum(mov.costoUnitarioSnapshot, 0) * cantObjetivo;
+            return parseNum(parseNum(mov.costoUnitarioSnapshot, 0) * cantObjetivo, 0);
         }
 
         const recetaId = mov.recetaId || Object.entries(state.recetas).find(([, r]) => r.nombre === mov.detalle)?.[0];
         const receta = recetaId ? state.recetas[recetaId] : null;
-        return receta ? calcularCostoProduccionActual(receta, cantObjetivo).total : 0;
+        return receta ? parseNum(calcularCostoProduccionActual(receta, cantObjetivo).total, 0) : 0;
     }
 
     onValue(ref(db, '/'), (snapshot) => {
@@ -1446,7 +1445,6 @@
         }
     });
 
-    // Guardar kilos y precio del cilindro de gas
     document.getElementById('btn-guardar-config-gas').addEventListener('click', async () => {
         try {
             const kilos = Math.max(0.1, parseNum(document.getElementById('proy-kilos-gas').value, DEFAULT_KILOS_CILINDRO));
@@ -1461,7 +1459,6 @@
         }
     });
 
-    // Proyección Mensual con Gas, Horneadas y Reposición de Mercadería
     function calcularProyeccionMensual() {
         actualizarTextosGas();
         const selectProy = document.getElementById('proy-receta');
@@ -1541,7 +1538,6 @@
         document.getElementById(id).addEventListener('input', calcularProyeccionMensual);
     });
 
-    // Modal detalle al pinchar cualquier widget KPI
     window.abrirDetalleKPI = (tipo) => {
         const header = document.getElementById('modal-kpi-header');
         const title = document.getElementById('modal-kpi-title');
@@ -1605,7 +1601,7 @@
         modalDetalle.show();
     };
 
-    // 1. Insumos (Crear + Editar)
+    // 1. Insumos
     document.getElementById('form-insumo').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
@@ -1720,7 +1716,7 @@
         }
     });
 
-    // 2. Ingredientes y Recetas (Crear + Editar)
+    // 2. Ingredientes y Recetas
     function agregarFilaIngrediente(insumoId = '', cantidad = '') {
         const opciones = Object.entries(state.insumos).map(([id, ins]) =>
             `<option value="${id}" ${id === insumoId ? 'selected' : ''}>${ins.nombre} (${ins.unidad})</option>`
@@ -1832,7 +1828,7 @@
         }
     });
 
-    // 3. Producción (guarda snapshot de costo unitario de esa tanda)
+    // 3. Producción
     const prodRecetaSelect = document.getElementById('prod-receta');
     const prodCantInput = document.getElementById('prod-cantidad');
 
@@ -1877,8 +1873,8 @@
 
             const nuevoStock = stockAnterior + cantidadProducida;
             const nuevoCostoUnitario = nuevoStock > 0
-                ? (((stockAnterior * costoUnitAnterior) + calcTanda.total) / nuevoStock)
-                : calcTanda.porUnidad;
+                ? parseNum(((stockAnterior * costoUnitAnterior) + calcTanda.total) / nuevoStock, 0)
+                : parseNum(calcTanda.porUnidad, 0);
 
             const updates = {};
             (receta.ingredientes || []).forEach(ing => {
@@ -1897,7 +1893,7 @@
         }
     });
 
-    // 4. Venta + Transporte + Edición de Venta (conserva costo histórico)
+    // 4. Venta + Transporte + Edición de Venta
     const ventaKmInput = document.getElementById('venta-km');
     ventaKmInput.addEventListener('input', () => {
         const km = parseNum(ventaKmInput.value, 0);
@@ -1927,16 +1923,17 @@
                 return;
             }
 
+            const rend = parseNum(receta.rendimiento, 60) || 60;
             const costoUnitSnapshot = (receta.ultimoCostoUnitario !== undefined && receta.ultimoCostoUnitario !== null)
                 ? parseNum(receta.ultimoCostoUnitario, 0)
-                : calcularCostoProduccionActual(receta, parseNum(receta.rendimiento, 60) || 60).porUnidad;
+                : parseNum(calcularCostoProduccionActual(receta, rend).porUnidad, 0);
 
-            const costoProduccionTotal = costoUnitSnapshot * cantidad;
-            const montoTotal = cantidad * precioUnit;
-            const costoViaje = kmViaje * COSTO_POR_KM;
+            const costoProduccionTotal = parseNum(costoUnitSnapshot * cantidad, 0);
+            const montoTotal = parseNum(cantidad * precioUnit, 0);
+            const costoViaje = parseNum(kmViaje * COSTO_POR_KM, 0);
 
             await update(ref(db, `recetas/${recetaId}`), {
-                stockTerminado: parseNum(receta.stockTerminado, 0) - cantidad
+                stockTerminado: Math.max(0, parseNum(receta.stockTerminado, 0) - cantidad)
             });
 
             await set(push(ref(db, 'movimientos')), {
@@ -2021,17 +2018,18 @@
                 updates[`recetas/${recetaId}/stockTerminado`] = stockResultante;
             }
 
-            // Mantiene el costo histórico de esa venta por unidad (no cambia si hoy subió/bajó el gas o un insumo)
             const costoProdHistorico = obtenerCostoHistoricoVenta(movActual, nuevaCantidad);
+            const costoUnitHistorico = nuevaCantidad > 0 ? parseNum(costoProdHistorico / nuevaCantidad, 0) : parseNum(movActual.costoUnitarioSnapshot, 0);
 
             updates[`movimientos/${id}`] = {
                 ...movActual,
                 cantidad: nuevaCantidad,
                 precioUnit: nuevoPrecio,
-                montoTotal: nuevaCantidad * nuevoPrecio,
+                montoTotal: parseNum(nuevaCantidad * nuevoPrecio, 0),
+                costoUnitarioSnapshot: costoUnitHistorico,
                 costoProduccionTotal: costoProdHistorico,
                 kmViaje: nuevoKm,
-                costoViaje: nuevoKm * COSTO_POR_KM,
+                costoViaje: parseNum(nuevoKm * COSTO_POR_KM, 0),
                 cliente: nuevoCliente
             };
 
@@ -2043,7 +2041,7 @@
         }
     });
 
-    // 5. Gasto Operativo (Crear + Editar)
+    // 5. Gasto Operativo
     document.getElementById('form-gasto').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
