@@ -421,7 +421,7 @@
                                 <div class="row g-2 mb-3">
                                     <div class="col-6">
                                         <label class="form-label fw-semibold">Gas Horno (g/min)</label>
-                                        <input type="number" step="any" class="form-control" id="receta-gas-gmin" value="15" min="0" required>
+                                        <input type="text" inputmode="decimal" class="form-control" id="receta-gas-gmin" value="15" required>
                                         <div class="form-text">25 kg = $25.000 ($1/g)</div>
                                     </div>
                                     <div class="col-6 d-flex align-items-center">
@@ -477,7 +477,7 @@
                                 <div class="row g-2 mb-2">
                                     <div class="col-7">
                                         <label class="form-label fw-semibold">Cantidad Comprada</label>
-                                        <input type="number" step="any" class="form-control" id="insumo-cantidad" min="0.01" required>
+                                        <input type="text" inputmode="decimal" class="form-control" id="insumo-cantidad" placeholder="Ej: 1000" required>
                                     </div>
                                     <div class="col-5">
                                         <label class="form-label fw-semibold">Unidad</label>
@@ -490,7 +490,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold">Costo Total Compra ($)</label>
-                                    <input type="number" class="form-control" id="insumo-costo-total" min="1" required>
+                                    <input type="text" inputmode="decimal" class="form-control" id="insumo-costo-total" placeholder="Ej: 2500" required>
                                 </div>
                                 <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Agregar al Inventario</button>
                             </form>
@@ -534,7 +534,7 @@
                             <div class="row g-2 align-items-end mb-3">
                                 <div class="col-7">
                                     <label class="form-label small fw-semibold mb-1">Saldo Inicial de Caja ($)</label>
-                                    <input type="number" class="form-control form-control-sm" id="flujo-saldo-inicial" value="0">
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="flujo-saldo-inicial" value="0">
                                 </div>
                                 <div class="col-5">
                                     <button type="button" class="btn btn-sm btn-outline-dark w-100 fw-semibold" id="btn-guardar-saldo-inicial">
@@ -612,25 +612,25 @@
                             <div class="row g-2 mb-2">
                                 <div class="col-4">
                                     <label class="form-label small fw-semibold mb-1">Gas Horno (g/min)</label>
-                                    <input type="number" step="any" class="form-control form-control-sm" id="proy-gas-gmin" value="15" min="0">
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-gas-gmin" value="15">
                                 </div>
                                 <div class="col-4">
                                     <label class="form-label small fw-semibold mb-1">KM / Día</label>
-                                    <input type="number" step="any" class="form-control form-control-sm" id="proy-km-dia" value="10" min="0">
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-km-dia" value="10">
                                 </div>
                                 <div class="col-4">
                                     <label class="form-label small fw-semibold mb-1">Gastos Fijos ($)</label>
-                                    <input type="number" class="form-control form-control-sm" id="proy-fijos" value="40000" min="0">
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-fijos" value="40000">
                                 </div>
                             </div>
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <label class="form-label small fw-semibold mb-1">Precio Venta Unit. ($)</label>
-                                    <input type="number" class="form-control form-control-sm" id="proy-precio" value="350" min="1">
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-precio" value="350">
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label small fw-semibold mb-1">Reposición Insumos / Pan ($)</label>
-                                    <input type="number" step="any" class="form-control form-control-sm" id="proy-insumos-pan" value="90" min="0">
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-insumos-pan" value="90">
                                 </div>
                             </div>
 
@@ -701,7 +701,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4 shadow">
             <div class="modal-header bg-primary text-white rounded-top-4">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1"></i> Editar Insumo</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1"></i> Editar Insumo y Costo</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="form-editar-insumo">
@@ -714,7 +714,7 @@
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label fw-semibold">Stock Disponible</label>
-                            <input type="number" step="any" min="0" class="form-control" id="edit-insumo-stock" required>
+                            <input type="text" inputmode="decimal" class="form-control" id="edit-insumo-stock" required>
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold">Unidad</label>
@@ -725,14 +725,21 @@
                             </select>
                         </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label fw-semibold">Costo Unitario ($ por unidad)</label>
-                        <input type="number" step="any" min="0" class="form-control" id="edit-insumo-costo-unit" required>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Costo Unit. ($ / <span id="edit-insumo-unit-label">g</span>)</label>
+                            <input type="text" inputmode="decimal" class="form-control" id="edit-insumo-costo-unit" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Costo Total Stock ($)</label>
+                            <input type="text" inputmode="decimal" class="form-control" id="edit-insumo-costo-total" required>
+                        </div>
                     </div>
+                    <div class="form-text">Puedes editar el costo unitario o el costo total del stock; ambos se sincronizan automáticamente.</div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary fw-bold">Guardar Insumo</button>
+                    <button type="submit" class="btn btn-primary fw-bold">Guardar Cambios</button>
                 </div>
             </form>
         </div>
@@ -771,7 +778,7 @@
                         </div>
                         <div class="col-12 col-sm-6">
                             <label class="form-label fw-semibold">KM Viaje</label>
-                            <input type="number" step="any" min="0" class="form-control" id="edit-venta-km">
+                            <input type="text" inputmode="decimal" class="form-control" id="edit-venta-km">
                         </div>
                     </div>
                     <div class="p-3 bg-light rounded-3 small mt-3">
@@ -821,7 +828,7 @@
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold">Monto Total ($)</label>
-                            <input type="number" class="form-control" id="edit-gasto-monto" min="1" required>
+                            <input type="text" inputmode="decimal" class="form-control" id="edit-gasto-monto" required>
                         </div>
                     </div>
                 </div>
@@ -899,6 +906,20 @@
     const modalEditarGasto = new bootstrap.Modal(document.getElementById('modalEditarGasto'));
     const formatCLP = (num) => '$' + Math.round(num || 0).toLocaleString('es-CL');
 
+    function parseNum(val, fallback = 0) {
+        if (typeof val === 'number') return isFinite(val) ? val : fallback;
+        if (val === null || val === undefined) return fallback;
+        const limpio = String(val).trim().replace(/\s+/g, '').replace(',', '.');
+        const n = parseFloat(limpio);
+        return isFinite(n) ? n : fallback;
+    }
+
+    function fmtNum(val, decimales = 2) {
+        const n = parseNum(val, 0);
+        const redondeado = Number(n.toFixed(decimales));
+        return String(redondeado).replace('.', ',');
+    }
+
     const hoy = new Date();
     const mesActualStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
     const flujoMesInput = document.getElementById('flujo-mes');
@@ -931,12 +952,8 @@
     };
 
     function obtenerGasGMin(receta) {
-        if (receta && typeof receta.gasGMin === 'number' && !isNaN(receta.gasGMin)) {
-            return receta.gasGMin;
-        }
         if (receta && receta.gasGMin !== undefined && receta.gasGMin !== null && receta.gasGMin !== '') {
-            const parsed = parseFloat(receta.gasGMin);
-            if (!isNaN(parsed)) return parsed;
+            return parseNum(receta.gasGMin, 15);
         }
         return 15;
     }
@@ -957,14 +974,14 @@
     function calcularCostoProduccion(receta, cantidadPanes) {
         if (!receta) return { insumos: 0, gas: 0, minutos: 25, total: 0, porUnidad: 0 };
 
-        const rendimiento = parseFloat(receta.rendimiento) || 60;
+        const rendimiento = parseNum(receta.rendimiento, 60) || 60;
         const factor = rendimiento > 0 ? (cantidadPanes / rendimiento) : 0;
         let costoInsumos = 0;
 
         (receta.ingredientes || []).forEach(ing => {
             const insumo = state.insumos[ing.insumoId];
             if (insumo && insumo.costoUnitario) {
-                costoInsumos += (parseFloat(ing.cantidad) || 0) * factor * insumo.costoUnitario;
+                costoInsumos += parseNum(ing.cantidad, 0) * factor * parseNum(insumo.costoUnitario, 0);
             }
         });
 
@@ -1012,7 +1029,9 @@
         const entradas = Object.entries(state.insumos);
 
         entradas.forEach(([id, item]) => {
-            const valorStock = (item.stock || 0) * (item.costoUnitario || 0);
+            const stock = parseNum(item.stock, 0);
+            const costoUnit = parseNum(item.costoUnitario, 0);
+            const valorStock = stock * costoUnit;
             valorInventarioTotal += valorStock;
 
             const opt = document.createElement('option');
@@ -1022,11 +1041,11 @@
             tbody.innerHTML += `
                 <tr>
                     <td class="fw-bold">${item.nombre}</td>
-                    <td><span class="badge bg-secondary">${Number(item.stock).toLocaleString('es-CL')} ${item.unidad}</span></td>
-                    <td>$${Number(item.costoUnitario).toFixed(2)}/${item.unidad}</td>
+                    <td><span class="badge bg-secondary">${stock.toLocaleString('es-CL', { maximumFractionDigits: 2 })} ${item.unidad}</span></td>
+                    <td>$${costoUnit.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/${item.unidad}</td>
                     <td class="fw-bold">${formatCLP(valorStock)}</td>
                     <td class="text-end text-nowrap">
-                        <button class="btn btn-sm btn-outline-primary" onclick="abrirEditarInsumo('${id}')" title="Editar insumo">
+                        <button class="btn btn-sm btn-outline-primary" onclick="abrirEditarInsumo('${id}')" title="Editar insumo y costo">
                             <i class="bi bi-pencil-square"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-danger" onclick="eliminarInsumo('${id}')" title="Eliminar insumo">
@@ -1060,7 +1079,7 @@
         }
 
         entradas.forEach(([id, rec]) => {
-            const rend = rec.rendimiento || 60;
+            const rend = parseNum(rec.rendimiento, 60) || 60;
             const gasGMin = obtenerGasGMin(rec);
             const esComp = aplicaReglaCompleto(rec);
             const base = calcularCostoProduccion(rec, rend);
@@ -1069,7 +1088,7 @@
             selectProd.innerHTML += `<option value="${id}">${rec.nombre} (Costo unit: ${formatCLP(base.porUnidad)})</option>`;
             selectProy.innerHTML += `
                 <option value="${id}"
-                    data-precio="${rec.precioVenta || 0}"
+                    data-precio="${parseNum(rec.precioVenta, 0)}"
                     data-insumos-pan="${insumosPorPan.toFixed(2)}"
                     data-rendimiento="${rend}"
                     data-gas-gmin="${gasGMin}"
@@ -1126,8 +1145,8 @@
         selectVenta.innerHTML = '<option value="">Selecciona un producto...</option>';
 
         Object.entries(state.recetas).forEach(([id, rec]) => {
-            const base = calcularCostoProduccion(rec, rec.rendimiento || 60);
-            const stockActual = rec.stockTerminado || 0;
+            const base = calcularCostoProduccion(rec, parseNum(rec.rendimiento, 60) || 60);
+            const stockActual = parseNum(rec.stockTerminado, 0);
 
             tbodyStock.innerHTML += `
                 <tr>
@@ -1164,15 +1183,15 @@
             });
 
             if (mov.tipo === 'venta') {
-                const montoTotal = mov.montoTotal || 0;
-                const costoProd = mov.costoProduccionTotal || 0;
-                const km = mov.kmViaje || 0;
-                const costoViaje = (mov.costoViaje !== undefined) ? mov.costoViaje : (km * COSTO_POR_KM);
+                const montoTotal = parseNum(mov.montoTotal, 0);
+                const costoProd = parseNum(mov.costoProduccionTotal, 0);
+                const km = parseNum(mov.kmViaje, 0);
+                const costoViaje = (mov.costoViaje !== undefined) ? parseNum(mov.costoViaje, 0) : (km * COSTO_POR_KM);
                 const utilidadVenta = montoTotal - (costoProd + costoViaje);
                 const margenVenta = montoTotal > 0 ? ((utilidadVenta / montoTotal) * 100).toFixed(1) : '0.0';
 
                 totalVentas += montoTotal;
-                totalUnidades += mov.cantidad || 0;
+                totalUnidades += parseNum(mov.cantidad, 0);
                 totalCostoProd += costoProd;
                 totalTransporte += costoViaje;
                 totalKm += km;
@@ -1200,7 +1219,7 @@
                     </tr>
                 `;
             } else if (mov.tipo === 'gasto') {
-                const gasto = mov.montoTotal || 0;
+                const gasto = parseNum(mov.montoTotal, 0);
                 totalGastosOp += gasto;
 
                 tbody.innerHTML += `
@@ -1257,10 +1276,10 @@
     // Flujo de Caja Mensual
     function renderFlujoCajaMensual() {
         const mesSeleccionado = flujoMesInput.value || mesActualStr;
-        const saldoInicial = parseFloat(state.configFlujo?.saldoInicial) || 0;
+        const saldoInicial = parseNum(state.configFlujo?.saldoInicial, 0);
 
         if (document.activeElement !== document.getElementById('flujo-saldo-inicial')) {
-            document.getElementById('flujo-saldo-inicial').value = saldoInicial;
+            document.getElementById('flujo-saldo-inicial').value = fmtNum(saldoInicial, 0);
         }
 
         let entradas = 0;
@@ -1275,8 +1294,8 @@
             const diaStr = f.toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' });
 
             if (mov.tipo === 'venta') {
-                const ingreso = mov.montoTotal || 0;
-                const egresoVenta = (mov.costoProduccionTotal || 0) + ((mov.costoViaje !== undefined) ? mov.costoViaje : ((mov.kmViaje || 0) * COSTO_POR_KM));
+                const ingreso = parseNum(mov.montoTotal, 0);
+                const egresoVenta = parseNum(mov.costoProduccionTotal, 0) + ((mov.costoViaje !== undefined) ? parseNum(mov.costoViaje, 0) : (parseNum(mov.kmViaje, 0) * COSTO_POR_KM));
                 entradas += ingreso;
                 salidas += egresoVenta;
 
@@ -1285,7 +1304,7 @@
                     filas.push({ fecha: mov.fecha, diaStr, desc: `Costo/Viaje ${mov.detalle}`, monto: -egresoVenta, esEntrada: false });
                 }
             } else if (mov.tipo === 'gasto') {
-                const gasto = mov.montoTotal || 0;
+                const gasto = parseNum(mov.montoTotal, 0);
                 salidas += gasto;
                 filas.push({ fecha: mov.fecha, diaStr, desc: mov.detalle, monto: -gasto, esEntrada: false });
             }
@@ -1322,7 +1341,7 @@
 
     document.getElementById('btn-guardar-saldo-inicial').addEventListener('click', async () => {
         try {
-            const nuevoSaldo = parseFloat(document.getElementById('flujo-saldo-inicial').value) || 0;
+            const nuevoSaldo = parseNum(document.getElementById('flujo-saldo-inicial').value, 0);
             await set(ref(db, 'configFlujo/saldoInicial'), nuevoSaldo);
             mostrarAlerta('Saldo inicial de caja guardado.');
         } catch (err) {
@@ -1335,14 +1354,14 @@
         const selectProy = document.getElementById('proy-receta');
         const opt = selectProy.selectedOptions[0];
 
-        const dias = parseFloat(document.getElementById('proy-dias').value) || 0;
-        const panesDia = parseFloat(document.getElementById('proy-panes-dia').value) || 0;
-        const panesTanda = Math.max(1, parseFloat(document.getElementById('proy-panes-tanda').value) || 60);
-        const gasGMin = parseFloat(document.getElementById('proy-gas-gmin').value) || 0;
-        const kmDia = parseFloat(document.getElementById('proy-km-dia').value) || 0;
-        const gastosFijos = parseFloat(document.getElementById('proy-fijos').value) || 0;
-        const precioUnit = parseFloat(document.getElementById('proy-precio').value) || 0;
-        const insumosPorPan = parseFloat(document.getElementById('proy-insumos-pan').value) || 0;
+        const dias = parseNum(document.getElementById('proy-dias').value, 0);
+        const panesDia = parseNum(document.getElementById('proy-panes-dia').value, 0);
+        const panesTanda = Math.max(1, parseNum(document.getElementById('proy-panes-tanda').value, 60));
+        const gasGMin = parseNum(document.getElementById('proy-gas-gmin').value, 0);
+        const kmDia = parseNum(document.getElementById('proy-km-dia').value, 0);
+        const gastosFijos = parseNum(document.getElementById('proy-fijos').value, 0);
+        const precioUnit = parseNum(document.getElementById('proy-precio').value, 0);
+        const insumosPorPan = parseNum(document.getElementById('proy-insumos-pan').value, 0);
 
         const esCompletoProy = opt && opt.value
             ? opt.dataset.completo === '1'
@@ -1395,10 +1414,10 @@
     document.getElementById('proy-receta').addEventListener('change', (e) => {
         const opt = e.target.selectedOptions[0];
         if (opt && opt.value) {
-            document.getElementById('proy-precio').value = opt.dataset.precio || 0;
-            document.getElementById('proy-insumos-pan').value = opt.dataset.insumosPan || 0;
+            document.getElementById('proy-precio').value = fmtNum(opt.dataset.precio, 0);
+            document.getElementById('proy-insumos-pan').value = fmtNum(opt.dataset.insumosPan, 2);
             document.getElementById('proy-panes-tanda').value = opt.dataset.rendimiento || 60;
-            document.getElementById('proy-gas-gmin').value = opt.dataset.gasGmin || 15;
+            document.getElementById('proy-gas-gmin').value = fmtNum(opt.dataset.gasGmin, 2);
         }
         calcularProyeccionMensual();
     });
@@ -1460,7 +1479,7 @@
             header.className = 'modal-header bg-warning text-dark rounded-top-4';
             title.textContent = 'Valorización de Stock de Insumos';
             const filas = Object.values(state.insumos).map(ins =>
-                `<li class="list-group-item d-flex justify-content-between"><span>${ins.nombre} (${Number(ins.stock).toLocaleString('es-CL')} ${ins.unidad})</span><strong>${formatCLP((ins.stock || 0) * (ins.costoUnitario || 0))}</strong></li>`
+                `<li class="list-group-item d-flex justify-content-between"><span>${ins.nombre} (${parseNum(ins.stock, 0).toLocaleString('es-CL', { maximumFractionDigits: 2 })} ${ins.unidad})</span><strong>${formatCLP(parseNum(ins.stock, 0) * parseNum(ins.costoUnitario, 0))}</strong></li>`
             ).join('') || '<li class="list-group-item text-muted">Sin insumos registrados.</li>';
             body.innerHTML = `
                 <ul class="list-group list-group-flush mb-2">${filas}</ul>
@@ -1471,14 +1490,19 @@
         modalDetalle.show();
     };
 
-    // 1. Insumos (Crear + Editar)
+    // 1. Insumos (Crear + Editar sincronizando costo unitario y costo total)
     document.getElementById('form-insumo').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
             const nombre = document.getElementById('insumo-nombre').value.trim();
-            const cantidad = parseFloat(document.getElementById('insumo-cantidad').value);
+            const cantidad = parseNum(document.getElementById('insumo-cantidad').value, 0);
             const unidad = document.getElementById('insumo-unidad').value;
-            const costoTotal = parseFloat(document.getElementById('insumo-costo-total').value);
+            const costoTotal = parseNum(document.getElementById('insumo-costo-total').value, 0);
+
+            if (cantidad <= 0 || costoTotal <= 0) {
+                mostrarAlerta('Ingresa cantidad y costo total mayores a cero.', 'warning');
+                return;
+            }
 
             let existenteId = null;
             Object.entries(state.insumos).forEach(([id, item]) => {
@@ -1487,8 +1511,10 @@
 
             if (existenteId) {
                 const actual = state.insumos[existenteId];
-                const nuevoStock = actual.stock + cantidad;
-                const nuevoCostoUnitario = ((actual.stock * actual.costoUnitario) + costoTotal) / nuevoStock;
+                const stockActual = parseNum(actual.stock, 0);
+                const costoUnitActual = parseNum(actual.costoUnitario, 0);
+                const nuevoStock = stockActual + cantidad;
+                const nuevoCostoUnitario = ((stockActual * costoUnitActual) + costoTotal) / nuevoStock;
                 await update(ref(db, `insumos/${existenteId}`), { stock: nuevoStock, costoUnitario: nuevoCostoUnitario });
             } else {
                 await set(push(ref(db, 'insumos')), {
@@ -1506,15 +1532,50 @@
         }
     });
 
+    const editInsStockEl = document.getElementById('edit-insumo-stock');
+    const editInsUnidadEl = document.getElementById('edit-insumo-unidad');
+    const editInsCostoUnitEl = document.getElementById('edit-insumo-costo-unit');
+    const editInsCostoTotalEl = document.getElementById('edit-insumo-costo-total');
+
+    editInsUnidadEl.addEventListener('change', () => {
+        document.getElementById('edit-insumo-unit-label').textContent = editInsUnidadEl.value;
+    });
+
+    editInsCostoUnitEl.addEventListener('input', () => {
+        const stock = parseNum(editInsStockEl.value, 0);
+        const unit = parseNum(editInsCostoUnitEl.value, 0);
+        editInsCostoTotalEl.value = fmtNum(stock * unit, 0);
+    });
+
+    editInsCostoTotalEl.addEventListener('input', () => {
+        const stock = parseNum(editInsStockEl.value, 0);
+        const total = parseNum(editInsCostoTotalEl.value, 0);
+        if (stock > 0) {
+            editInsCostoUnitEl.value = fmtNum(total / stock, 2);
+        }
+    });
+
+    editInsStockEl.addEventListener('input', () => {
+        const stock = parseNum(editInsStockEl.value, 0);
+        const unit = parseNum(editInsCostoUnitEl.value, 0);
+        editInsCostoTotalEl.value = fmtNum(stock * unit, 0);
+    });
+
     window.abrirEditarInsumo = (id) => {
         const ins = state.insumos[id];
         if (!ins) return;
 
+        const stock = parseNum(ins.stock, 0);
+        const costoUnit = parseNum(ins.costoUnitario, 0);
+        const unidad = ins.unidad || 'g';
+
         document.getElementById('edit-insumo-id').value = id;
         document.getElementById('edit-insumo-nombre').value = ins.nombre || '';
-        document.getElementById('edit-insumo-stock').value = ins.stock ?? 0;
-        document.getElementById('edit-insumo-unidad').value = ins.unidad || 'g';
-        document.getElementById('edit-insumo-costo-unit').value = ins.costoUnitario ?? 0;
+        editInsStockEl.value = fmtNum(stock, 2);
+        editInsUnidadEl.value = unidad;
+        document.getElementById('edit-insumo-unit-label').textContent = unidad;
+        editInsCostoUnitEl.value = fmtNum(costoUnit, 2);
+        editInsCostoTotalEl.value = fmtNum(stock * costoUnit, 0);
 
         modalEditarInsumo.show();
     };
@@ -1526,13 +1587,19 @@
             if (!state.insumos[id]) return;
 
             const nombre = document.getElementById('edit-insumo-nombre').value.trim();
-            const stock = parseFloat(document.getElementById('edit-insumo-stock').value) || 0;
-            const unidad = document.getElementById('edit-insumo-unidad').value;
-            const costoUnitario = parseFloat(document.getElementById('edit-insumo-costo-unit').value) || 0;
+            const stock = Math.max(0, parseNum(editInsStockEl.value, 0));
+            const unidad = editInsUnidadEl.value;
+            let costoUnitario = Math.max(0, parseNum(editInsCostoUnitEl.value, 0));
+            const costoTotalIngresado = Math.max(0, parseNum(editInsCostoTotalEl.value, 0));
+
+            const totalCalculadoDesdeUnit = stock * costoUnitario;
+            if (stock > 0 && Math.abs(totalCalculadoDesdeUnit - costoTotalIngresado) > 1 && costoTotalIngresado >= 0) {
+                costoUnitario = costoTotalIngresado / stock;
+            }
 
             await update(ref(db, `insumos/${id}`), { nombre, stock, unidad, costoUnitario });
             modalEditarInsumo.hide();
-            mostrarAlerta(`Insumo "${nombre}" actualizado.`);
+            mostrarAlerta(`Insumo "${nombre}" y su costo fueron actualizados.`);
         } catch (err) {
             mostrarAlerta('Error al actualizar insumo: ' + err.message, 'danger');
         }
@@ -1553,7 +1620,7 @@
         row.className = 'row g-1 mb-2 ing-row';
         row.innerHTML = `
             <div class="col-7"><select class="form-select form-select-sm ing-id" required>${opciones}</select></div>
-            <div class="col-4"><input type="number" step="any" class="form-control form-control-sm ing-cant" placeholder="Cant." value="${cantidad}" required></div>
+            <div class="col-4"><input type="text" inputmode="decimal" class="form-control form-control-sm ing-cant" placeholder="Cant." value="${cantidad}" required></div>
             <div class="col-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="this.closest('.ing-row').remove()">×</button></div>
         `;
         document.getElementById('lista-ingredientes-form').appendChild(row);
@@ -1581,14 +1648,14 @@
 
         document.getElementById('receta-edit-id').value = id;
         document.getElementById('receta-nombre').value = rec.nombre || '';
-        document.getElementById('receta-rendimiento').value = rec.rendimiento || 60;
-        document.getElementById('receta-precio-venta').value = rec.precioVenta || '';
-        document.getElementById('receta-gas-gmin').value = obtenerGasGMin(rec);
+        document.getElementById('receta-rendimiento').value = parseNum(rec.rendimiento, 60) || 60;
+        document.getElementById('receta-precio-venta').value = parseNum(rec.precioVenta, 0) || '';
+        document.getElementById('receta-gas-gmin').value = fmtNum(obtenerGasGMin(rec), 2);
         document.getElementById('receta-es-completo').checked = aplicaReglaCompleto(rec);
 
         const lista = document.getElementById('lista-ingredientes-form');
         lista.innerHTML = '';
-        (rec.ingredientes || []).forEach(ing => agregarFilaIngrediente(ing.insumoId, ing.cantidad));
+        (rec.ingredientes || []).forEach(ing => agregarFilaIngrediente(ing.insumoId, fmtNum(ing.cantidad, 2)));
 
         document.getElementById('receta-form-title').textContent = `Editando: ${rec.nombre}`;
         document.getElementById('btn-guardar-receta').textContent = 'Actualizar Receta';
@@ -1603,16 +1670,16 @@
         try {
             const editId = document.getElementById('receta-edit-id').value;
             const nombre = document.getElementById('receta-nombre').value.trim();
-            const rendimiento = parseFloat(document.getElementById('receta-rendimiento').value);
-            const precioVenta = parseFloat(document.getElementById('receta-precio-venta').value);
-            const gasGMin = parseFloat(document.getElementById('receta-gas-gmin').value) || 0;
+            const rendimiento = parseNum(document.getElementById('receta-rendimiento').value, 60);
+            const precioVenta = parseNum(document.getElementById('receta-precio-venta').value, 0);
+            const gasGMin = parseNum(document.getElementById('receta-gas-gmin').value, 0);
             const esCompleto = document.getElementById('receta-es-completo').checked;
 
             const ingredientes = [];
             document.querySelectorAll('.ing-row').forEach(row => {
                 ingredientes.push({
                     insumoId: row.querySelector('.ing-id').value,
-                    cantidad: parseFloat(row.querySelector('.ing-cant').value)
+                    cantidad: parseNum(row.querySelector('.ing-cant').value, 0)
                 });
             });
 
@@ -1656,7 +1723,7 @@
 
     function actualizarEstimadoProduccion() {
         const recId = prodRecetaSelect.value;
-        const cant = parseFloat(prodCantInput.value) || 0;
+        const cant = parseNum(prodCantInput.value, 0);
         if (recId && state.recetas[recId] && cant > 0) {
             const calc = calcularCostoProduccion(state.recetas[recId], cant);
             document.getElementById('prod-detalle-horno').textContent =
@@ -1672,16 +1739,16 @@
         e.preventDefault();
         try {
             const recetaId = prodRecetaSelect.value;
-            const cantidadProducida = parseFloat(prodCantInput.value);
+            const cantidadProducida = parseNum(prodCantInput.value, 0);
             const receta = state.recetas[recetaId];
             if (!receta) return;
 
-            const factor = cantidadProducida / (receta.rendimiento || 60);
+            const factor = cantidadProducida / (parseNum(receta.rendimiento, 60) || 60);
 
             for (const ing of (receta.ingredientes || [])) {
                 const insumo = state.insumos[ing.insumoId];
-                const necesario = ing.cantidad * factor;
-                if (!insumo || insumo.stock < necesario) {
+                const necesario = parseNum(ing.cantidad, 0) * factor;
+                if (!insumo || parseNum(insumo.stock, 0) < necesario) {
                     mostrarAlerta(`Stock insuficiente de "${insumo ? insumo.nombre : 'Insumo'}". Necesitas ${necesario.toFixed(1)} ${insumo?.unidad || ''}.`, 'warning');
                     return;
                 }
@@ -1690,9 +1757,9 @@
             const updates = {};
             (receta.ingredientes || []).forEach(ing => {
                 const insumo = state.insumos[ing.insumoId];
-                updates[`insumos/${ing.insumoId}/stock`] = Math.max(0, insumo.stock - (ing.cantidad * factor));
+                updates[`insumos/${ing.insumoId}/stock`] = Math.max(0, parseNum(insumo.stock, 0) - (parseNum(ing.cantidad, 0) * factor));
             });
-            updates[`recetas/${recetaId}/stockTerminado`] = (receta.stockTerminado || 0) + cantidadProducida;
+            updates[`recetas/${recetaId}/stockTerminado`] = parseNum(receta.stockTerminado, 0) + cantidadProducida;
 
             await update(ref(db), updates);
             e.target.reset();
@@ -1706,7 +1773,7 @@
     // 4. Venta + Transporte + Edición de Venta
     const ventaKmInput = document.getElementById('venta-km');
     ventaKmInput.addEventListener('input', () => {
-        const km = parseFloat(ventaKmInput.value) || 0;
+        const km = parseNum(ventaKmInput.value, 0);
         document.getElementById('venta-costo-km').textContent = `Transporte: ${formatCLP(km * COSTO_POR_KM)}`;
     });
 
@@ -1722,13 +1789,13 @@
         e.preventDefault();
         try {
             const recetaId = document.getElementById('venta-producto').value;
-            const cantidad = parseFloat(document.getElementById('venta-cantidad').value);
-            const precioUnit = parseFloat(document.getElementById('venta-precio').value);
+            const cantidad = parseNum(document.getElementById('venta-cantidad').value, 0);
+            const precioUnit = parseNum(document.getElementById('venta-precio').value, 0);
             const cliente = document.getElementById('venta-cliente').value.trim();
-            const kmViaje = parseFloat(document.getElementById('venta-km').value) || 0;
+            const kmViaje = parseNum(document.getElementById('venta-km').value, 0);
 
             const receta = state.recetas[recetaId];
-            if (!receta || (receta.stockTerminado || 0) < cantidad) {
+            if (!receta || parseNum(receta.stockTerminado, 0) < cantidad) {
                 mostrarAlerta('Stock terminado insuficiente para esta venta.', 'warning');
                 return;
             }
@@ -1738,7 +1805,7 @@
             const costoViaje = kmViaje * COSTO_POR_KM;
 
             await update(ref(db, `recetas/${recetaId}`), {
-                stockTerminado: receta.stockTerminado - cantidad
+                stockTerminado: parseNum(receta.stockTerminado, 0) - cantidad
             });
 
             await set(push(ref(db, 'movimientos')), {
@@ -1765,9 +1832,9 @@
     });
 
     function actualizarResumenModalVenta() {
-        const cant = parseFloat(document.getElementById('edit-venta-cantidad').value) || 0;
-        const precio = parseFloat(document.getElementById('edit-venta-precio').value) || 0;
-        const km = parseFloat(document.getElementById('edit-venta-km').value) || 0;
+        const cant = parseNum(document.getElementById('edit-venta-cantidad').value, 0);
+        const precio = parseNum(document.getElementById('edit-venta-precio').value, 0);
+        const km = parseNum(document.getElementById('edit-venta-km').value, 0);
         document.getElementById('edit-venta-resumen-km').textContent = formatCLP(km * COSTO_POR_KM);
         document.getElementById('edit-venta-resumen-total').textContent = formatCLP(cant * precio);
     }
@@ -1780,14 +1847,15 @@
         const mov = state.movimientos[id];
         if (!mov || mov.tipo !== 'venta') return;
 
-        const precioUnitActual = mov.precioUnit || (mov.cantidad > 0 ? Math.round((mov.montoTotal || 0) / mov.cantidad) : 0);
+        const cant = parseNum(mov.cantidad, 1);
+        const precioUnitActual = mov.precioUnit || (cant > 0 ? Math.round(parseNum(mov.montoTotal, 0) / cant) : 0);
 
         document.getElementById('edit-venta-id').value = id;
         document.getElementById('edit-venta-producto').value = mov.detalle || 'Producto';
-        document.getElementById('edit-venta-cantidad').value = mov.cantidad || 1;
+        document.getElementById('edit-venta-cantidad').value = cant;
         document.getElementById('edit-venta-precio').value = precioUnitActual;
         document.getElementById('edit-venta-cliente').value = mov.cliente || '';
-        document.getElementById('edit-venta-km').value = mov.kmViaje || 0;
+        document.getElementById('edit-venta-km').value = fmtNum(mov.kmViaje, 2);
 
         actualizarResumenModalVenta();
         modalEditarVenta.show();
@@ -1800,19 +1868,19 @@
             const movActual = state.movimientos[id];
             if (!movActual || movActual.tipo !== 'venta') return;
 
-            const nuevaCantidad = parseFloat(document.getElementById('edit-venta-cantidad').value);
-            const nuevoPrecio = parseFloat(document.getElementById('edit-venta-precio').value);
+            const nuevaCantidad = parseNum(document.getElementById('edit-venta-cantidad').value, 0);
+            const nuevoPrecio = parseNum(document.getElementById('edit-venta-precio').value, 0);
             const nuevoCliente = document.getElementById('edit-venta-cliente').value.trim();
-            const nuevoKm = parseFloat(document.getElementById('edit-venta-km').value) || 0;
+            const nuevoKm = parseNum(document.getElementById('edit-venta-km').value, 0);
 
             const recetaId = movActual.recetaId || Object.entries(state.recetas).find(([, r]) => r.nombre === movActual.detalle)?.[0];
             const receta = recetaId ? state.recetas[recetaId] : null;
 
-            const diferenciaUnidades = nuevaCantidad - (movActual.cantidad || 0);
+            const diferenciaUnidades = nuevaCantidad - parseNum(movActual.cantidad, 0);
             const updates = {};
 
             if (receta && diferenciaUnidades !== 0) {
-                const stockActual = receta.stockTerminado || 0;
+                const stockActual = parseNum(receta.stockTerminado, 0);
                 const stockResultante = stockActual - diferenciaUnidades;
                 if (stockResultante < 0) {
                     mostrarAlerta(`Stock insuficiente para aumentar en ${diferenciaUnidades} unid. (disponible: ${stockActual}).`, 'warning');
@@ -1821,9 +1889,10 @@
                 updates[`recetas/${recetaId}/stockTerminado`] = stockResultante;
             }
 
+            const cantAnterior = parseNum(movActual.cantidad, 0);
             const costoProd = receta
                 ? calcularCostoProduccion(receta, nuevaCantidad).total
-                : (movActual.cantidad > 0 ? ((movActual.costoProduccionTotal || 0) / movActual.cantidad) * nuevaCantidad : (movActual.costoProduccionTotal || 0));
+                : (cantAnterior > 0 ? (parseNum(movActual.costoProduccionTotal, 0) / cantAnterior) * nuevaCantidad : parseNum(movActual.costoProduccionTotal, 0));
 
             updates[`movimientos/${id}`] = {
                 ...movActual,
@@ -1850,7 +1919,7 @@
         try {
             const detalle = document.getElementById('gasto-desc').value.trim();
             const categoria = document.getElementById('gasto-cat').value;
-            const montoTotal = parseFloat(document.getElementById('gasto-monto').value);
+            const montoTotal = parseNum(document.getElementById('gasto-monto').value, 0);
 
             await set(push(ref(db, 'movimientos')), {
                 tipo: 'gasto',
@@ -1874,7 +1943,7 @@
         document.getElementById('edit-gasto-id').value = id;
         document.getElementById('edit-gasto-desc').value = mov.detalle || '';
         document.getElementById('edit-gasto-cat').value = mov.categoria || 'Otros';
-        document.getElementById('edit-gasto-monto').value = mov.montoTotal || 0;
+        document.getElementById('edit-gasto-monto').value = fmtNum(mov.montoTotal, 0);
 
         modalEditarGasto.show();
     };
@@ -1888,7 +1957,7 @@
 
             const detalle = document.getElementById('edit-gasto-desc').value.trim();
             const categoria = document.getElementById('edit-gasto-cat').value;
-            const montoTotal = parseFloat(document.getElementById('edit-gasto-monto').value) || 0;
+            const montoTotal = parseNum(document.getElementById('edit-gasto-monto').value, 0);
 
             await update(ref(db, `movimientos/${id}`), {
                 ...movActual,
@@ -1914,7 +1983,7 @@
             if (mov.tipo === 'venta') {
                 const recetaId = mov.recetaId || Object.entries(state.recetas).find(([, r]) => r.nombre === mov.detalle)?.[0];
                 if (recetaId && state.recetas[recetaId]) {
-                    updates[`recetas/${recetaId}/stockTerminado`] = (state.recetas[recetaId].stockTerminado || 0) + (mov.cantidad || 0);
+                    updates[`recetas/${recetaId}/stockTerminado`] = parseNum(state.recetas[recetaId].stockTerminado, 0) + parseNum(mov.cantidad, 0);
                 }
             }
             updates[`movimientos/${id}`] = null;
