@@ -266,7 +266,7 @@
                                     </div>
                                     <div class="col-12 col-sm-6">
                                         <label class="form-label fw-semibold">KM Viaje (16 km/L @ $1.500)</label>
-                                        <input type="number" step="any" min="0" class="form-control" id="venta-km" value="0">
+                                        <input type="text" inputmode="decimal" class="form-control" id="venta-km" value="0">
                                         <div class="form-text text-info fw-semibold" id="venta-costo-km">Transporte: $0</div>
                                     </div>
                                 </div>
@@ -299,7 +299,7 @@
                                     </div>
                                     <div class="col-12 col-sm-6">
                                         <label class="form-label fw-semibold">Monto Total ($)</label>
-                                        <input type="number" class="form-control" id="gasto-monto" min="1" required>
+                                        <input type="text" inputmode="decimal" class="form-control" id="gasto-monto" required>
                                     </div>
                                 </div>
                                 <button type="submit" class="btn btn-danger w-100 fw-bold py-2">Registrar Gasto</button>
@@ -346,8 +346,8 @@
                             <i class="bi bi-fire me-1"></i> Registrar Tanda de Producción
                         </div>
                         <div class="card-body">
-                            <p class="small text-muted mb-3">
-                                Base: <strong>25 min</strong> por tanda. Completo con <strong>&gt;60 panes</strong> suma <strong>+15 min</strong> (40 min). Gas: 25 kg = $25.000 ($1/g).
+                            <p class="small text-muted mb-3" id="prod-regla-gas-texto">
+                                Base: <strong>25 min</strong> por tanda. Completo con <strong>&gt;60 panes</strong> suma <strong>+15 min</strong> (40 min). Gas cilindro 11 kg: <strong>$15.000</strong>.
                             </p>
                             <form id="form-produccion">
                                 <div class="mb-3">
@@ -422,7 +422,7 @@
                                     <div class="col-6">
                                         <label class="form-label fw-semibold">Gas Horno (g/min)</label>
                                         <input type="text" inputmode="decimal" class="form-control" id="receta-gas-gmin" value="15" required>
-                                        <div class="form-text">25 kg = $25.000 ($1/g)</div>
+                                        <div class="form-text" id="receta-tarifa-gas-texto">Cilindro 11 kg: $15.000 ($1,36/g)</div>
                                     </div>
                                     <div class="col-6 d-flex align-items-center">
                                         <div class="form-check mt-3">
@@ -582,11 +582,11 @@
                     </div>
                 </div>
 
-                <!-- Proyección Mensual: Horneadas, Gas (25 kg) y Reposición -->
+                <!-- Proyección Mensual: Horneadas, Gas y Reposición -->
                 <div class="col-lg-6">
                     <div class="card h-100">
                         <div class="card-header btn-crust fw-bold">
-                            <i class="bi bi-sliders me-1"></i> Proyección Mensual, Gas (25 kg) y Reposición
+                            <i class="bi bi-sliders me-1"></i> Proyección Mensual, Gas y Reposición
                         </div>
                         <div class="card-body">
                             <div class="mb-2">
@@ -594,6 +594,21 @@
                                 <select class="form-select form-select-sm" id="proy-receta">
                                     <option value="">Manual / Personalizado</option>
                                 </select>
+                            </div>
+                            <div class="row g-2 mb-2 align-items-end">
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold mb-1">Kilos Cilindro (kg)</label>
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-kilos-gas" value="11">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold mb-1">Precio Cilindro ($)</label>
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="proy-precio-gas" value="15000">
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn btn-sm btn-outline-dark w-100 fw-semibold" id="btn-guardar-config-gas" title="Guardar kilos y precio del cilindro">
+                                        Guardar Gas
+                                    </button>
+                                </div>
                             </div>
                             <div class="row g-2 mb-2">
                                 <div class="col-4">
@@ -635,15 +650,15 @@
                             </div>
 
                             <div class="p-3 rounded-3 mb-3 small border bg-white">
-                                <div class="fw-bold text-dark mb-1">
-                                    <i class="bi bi-fire text-danger me-1"></i> Autonomía Gas (Cilindro 25 kg = $25.000)
+                                <div class="fw-bold text-dark mb-1" id="proy-titulo-gas">
+                                    <i class="bi bi-fire text-danger me-1"></i> Autonomía Gas (Cilindro 11 kg = $15.000)
                                 </div>
                                 <div class="d-flex justify-content-between mb-1">
                                     <span>Tiempo por tanda / Gas por tanda:</span>
                                     <strong id="proy-gas-tanda">25 min · 0 g ($0)</strong>
                                 </div>
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span>Horneadas que rinde 1 cilindro (25.000 g):</span>
+                                <div class="d-flex justify-content-between mb-1" id="proy-fila-cilindro">
+                                    <span>Horneadas que rinde 1 cilindro (11.000 g):</span>
                                     <strong class="text-danger" id="proy-horneadas-cilindro">0 horneadas</strong>
                                 </div>
                                 <div class="d-flex justify-content-between">
@@ -735,7 +750,7 @@
                             <input type="text" inputmode="decimal" class="form-control" id="edit-insumo-costo-total" required>
                         </div>
                     </div>
-                    <div class="form-text">Puedes editar el costo unitario o el costo total del stock; ambos se sincronizan automáticamente.</div>
+                    <div class="form-text">Aplica al stock actual y futuras producciones; no altera ventas anteriores.</div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -874,16 +889,19 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const GRAMOS_CILINDRO_GAS = 11000;
-    const PRECIO_CILINDRO_GAS = 5000;
-    const PRECIO_GAS_POR_GRAMO = PRECIO_CILINDRO_GAS / GRAMOS_CILINDRO_GAS; // $1/g
     const COSTO_POR_KM = 1500 / 16; // 16 km/L a $1.500/L = $93,75/km
+    const DEFAULT_KILOS_CILINDRO = 11;
+    const DEFAULT_PRECIO_CILINDRO = 15000;
 
     let state = {
         insumos: {},
         recetas: {},
         movimientos: {},
-        configFlujo: { saldoInicial: 0 }
+        configFlujo: {
+            saldoInicial: 0,
+            kilosCilindroGas: DEFAULT_KILOS_CILINDRO,
+            precioCilindroGas: DEFAULT_PRECIO_CILINDRO
+        }
     };
 
     let resumenKPI = {
@@ -933,6 +951,41 @@
     }
     window.cerrarAlerta = () => document.getElementById('alert-box').classList.add('d-none');
 
+    function getParametrosGasActuales() {
+        const kilosInput = document.getElementById('proy-kilos-gas');
+        const precioInput = document.getElementById('proy-precio-gas');
+
+        const kilos = (kilosInput && document.activeElement === kilosInput)
+            ? Math.max(0.1, parseNum(kilosInput.value, state.configFlujo?.kilosCilindroGas ?? DEFAULT_KILOS_CILINDRO))
+            : Math.max(0.1, parseNum(state.configFlujo?.kilosCilindroGas, DEFAULT_KILOS_CILINDRO));
+
+        const precio = (precioInput && document.activeElement === precioInput)
+            ? Math.max(0, parseNum(precioInput.value, state.configFlujo?.precioCilindroGas ?? DEFAULT_PRECIO_CILINDRO))
+            : Math.max(0, parseNum(state.configFlujo?.precioCilindroGas, DEFAULT_PRECIO_CILINDRO));
+
+        const gramos = kilos * 1000;
+        const precioPorGramo = gramos > 0 ? (precio / gramos) : 0;
+
+        return { kilos, gramos, precio, precioPorGramo };
+    }
+
+    function actualizarTextosGas() {
+        const { kilos, gramos, precio, precioPorGramo } = getParametrosGasActuales();
+        const kilosFmt = fmtNum(kilos, 1);
+        const gramosFmt = Math.round(gramos).toLocaleString('es-CL');
+        const precioFmt = formatCLP(precio);
+        const porGramoFmt = precioPorGramo.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        document.getElementById('prod-regla-gas-texto').innerHTML =
+            `Base: <strong>25 min</strong> por tanda. Completo con <strong>&gt;60 panes</strong> suma <strong>+15 min</strong> (40 min). Gas cilindro ${kilosFmt} kg: <strong>${precioFmt}</strong>.`;
+        document.getElementById('receta-tarifa-gas-texto').textContent =
+            `Cilindro ${kilosFmt} kg: ${precioFmt} ($${porGramoFmt}/g)`;
+        document.getElementById('proy-titulo-gas').innerHTML =
+            `<i class="bi bi-fire text-danger me-1"></i> Autonomía Gas (Cilindro ${kilosFmt} kg = ${precioFmt})`;
+        document.getElementById('proy-fila-cilindro').firstElementChild.textContent =
+            `Horneadas que rinde 1 cilindro (${gramosFmt} g):`;
+    }
+
     window.resetearTodoACero = async () => {
         if (!confirm('¿Seguro que quieres llevar TODO a cero? Se borrarán insumos, recetas, ventas, gastos y saldo inicial.')) return;
         if (!confirm('Segunda confirmación: esta acción limpiará toda la base de datos de La Crosta.cl. ¿Continuar?')) return;
@@ -942,7 +995,11 @@
                 insumos: null,
                 recetas: null,
                 movimientos: null,
-                configFlujo: { saldoInicial: 0 }
+                configFlujo: {
+                    saldoInicial: 0,
+                    kilosCilindroGas: DEFAULT_KILOS_CILINDRO,
+                    precioCilindroGas: DEFAULT_PRECIO_CILINDRO
+                }
             });
             resetearFormularioReceta();
             mostrarAlerta('Todo llevado a cero correctamente.', 'warning');
@@ -971,7 +1028,7 @@
         return minutos;
     }
 
-    function calcularCostoProduccion(receta, cantidadPanes) {
+    function calcularCostoProduccionActual(receta, cantidadPanes) {
         if (!receta) return { insumos: 0, gas: 0, minutos: 25, total: 0, porUnidad: 0 };
 
         const rendimiento = parseNum(receta.rendimiento, 60) || 60;
@@ -987,7 +1044,8 @@
 
         const minutos = calcularMinutosHorno(aplicaReglaCompleto(receta), cantidadPanes);
         const gasGMin = obtenerGasGMin(receta);
-        const costoGas = (minutos * gasGMin) * PRECIO_GAS_POR_GRAMO;
+        const { precioPorGramo } = getParametrosGasActuales();
+        const costoGas = (minutos * gasGMin) * precioPorGramo;
 
         const total = costoInsumos + costoGas;
         const porUnidad = cantidadPanes > 0 ? (total / cantidadPanes) : 0;
@@ -995,12 +1053,48 @@
         return { insumos: costoInsumos, gas: costoGas, minutos, total, porUnidad };
     }
 
+    // Calcula el costo histórico de una venta sin alterar ventas anteriores cuando cambian gas/insumos/recetas
+    function obtenerCostoHistoricoVenta(mov, cantidadOverride = null) {
+        const cantVenta = parseNum(mov.cantidad, 0);
+        const cantObjetivo = cantidadOverride !== null ? parseNum(cantidadOverride, 0) : cantVenta;
+
+        if (mov.costoProduccionTotal !== undefined && mov.costoProduccionTotal !== null) {
+            const costoGuardado = parseNum(mov.costoProduccionTotal, 0);
+            if (cantVenta > 0 && cantidadOverride !== null) {
+                return (costoGuardado / cantVenta) * cantObjetivo;
+            }
+            return costoGuardado;
+        }
+
+        if (mov.costoUnitarioSnapshot !== undefined && mov.costoUnitarioSnapshot !== null) {
+            return parseNum(mov.costoUnitarioSnapshot, 0) * cantObjetivo;
+        }
+
+        const recetaId = mov.recetaId || Object.entries(state.recetas).find(([, r]) => r.nombre === mov.detalle)?.[0];
+        const receta = recetaId ? state.recetas[recetaId] : null;
+        return receta ? calcularCostoProduccionActual(receta, cantObjetivo).total : 0;
+    }
+
     onValue(ref(db, '/'), (snapshot) => {
         const data = snapshot.val() || {};
         state.insumos = data.insumos || {};
         state.recetas = data.recetas || {};
         state.movimientos = data.movimientos || {};
-        state.configFlujo = data.configFlujo || { saldoInicial: 0 };
+        state.configFlujo = {
+            saldoInicial: 0,
+            kilosCilindroGas: DEFAULT_KILOS_CILINDRO,
+            precioCilindroGas: DEFAULT_PRECIO_CILINDRO,
+            ...(data.configFlujo || {})
+        };
+
+        const kilosEl = document.getElementById('proy-kilos-gas');
+        const precioEl = document.getElementById('proy-precio-gas');
+        if (kilosEl && document.activeElement !== kilosEl) {
+            kilosEl.value = fmtNum(state.configFlujo.kilosCilindroGas ?? DEFAULT_KILOS_CILINDRO, 1);
+        }
+        if (precioEl && document.activeElement !== precioEl) {
+            precioEl.value = fmtNum(state.configFlujo.precioCilindroGas ?? DEFAULT_PRECIO_CILINDRO, 0);
+        }
 
         document.getElementById('connection-status').innerHTML = '<i class="bi bi-circle-fill text-success me-1"></i> En línea';
         renderAll();
@@ -1010,6 +1104,7 @@
     });
 
     function renderAll() {
+        actualizarTextosGas();
         renderInsumos();
         renderRecetas();
         renderProduccionYStock();
@@ -1082,7 +1177,7 @@
             const rend = parseNum(rec.rendimiento, 60) || 60;
             const gasGMin = obtenerGasGMin(rec);
             const esComp = aplicaReglaCompleto(rec);
-            const base = calcularCostoProduccion(rec, rend);
+            const base = calcularCostoProduccionActual(rec, rend);
             const insumosPorPan = rend > 0 ? (base.insumos / rend) : 0;
 
             selectProd.innerHTML += `<option value="${id}">${rec.nombre} (Costo unit: ${formatCLP(base.porUnidad)})</option>`;
@@ -1116,7 +1211,7 @@
                             <div class="small text-muted mb-2">
                                 Insumos: <strong>${formatCLP(base.insumos)}</strong> ·
                                 Gas (${base.minutos}m @ ${gasGMin}g/m): <strong>${formatCLP(base.gas)}</strong><br>
-                                Costo Unit.: <strong class="text-danger">${formatCLP(base.porUnidad)}</strong> ·
+                                Costo Actual Unit.: <strong class="text-danger">${formatCLP(base.porUnidad)}</strong> ·
                                 Venta: <strong class="text-success">${formatCLP(rec.precioVenta)}</strong>
                             </div>
                         </div>
@@ -1145,14 +1240,16 @@
         selectVenta.innerHTML = '<option value="">Selecciona un producto...</option>';
 
         Object.entries(state.recetas).forEach(([id, rec]) => {
-            const base = calcularCostoProduccion(rec, parseNum(rec.rendimiento, 60) || 60);
             const stockActual = parseNum(rec.stockTerminado, 0);
+            const costoUnitMostrar = (rec.ultimoCostoUnitario !== undefined && rec.ultimoCostoUnitario !== null)
+                ? parseNum(rec.ultimoCostoUnitario, 0)
+                : calcularCostoProduccionActual(rec, parseNum(rec.rendimiento, 60) || 60).porUnidad;
 
             tbodyStock.innerHTML += `
                 <tr>
                     <td class="fw-bold">${rec.nombre}</td>
                     <td><span class="badge ${stockActual > 0 ? 'bg-success' : 'bg-secondary'} fs-6">${stockActual}</span></td>
-                    <td>${formatCLP(base.porUnidad)}</td>
+                    <td>${formatCLP(costoUnitMostrar)}</td>
                     <td class="fw-semibold text-success">${formatCLP(rec.precioVenta)}</td>
                 </tr>
             `;
@@ -1184,7 +1281,7 @@
 
             if (mov.tipo === 'venta') {
                 const montoTotal = parseNum(mov.montoTotal, 0);
-                const costoProd = parseNum(mov.costoProduccionTotal, 0);
+                const costoProd = obtenerCostoHistoricoVenta(mov);
                 const km = parseNum(mov.kmViaje, 0);
                 const costoViaje = (mov.costoViaje !== undefined) ? parseNum(mov.costoViaje, 0) : (km * COSTO_POR_KM);
                 const utilidadVenta = montoTotal - (costoProd + costoViaje);
@@ -1295,7 +1392,7 @@
 
             if (mov.tipo === 'venta') {
                 const ingreso = parseNum(mov.montoTotal, 0);
-                const egresoVenta = parseNum(mov.costoProduccionTotal, 0) + ((mov.costoViaje !== undefined) ? parseNum(mov.costoViaje, 0) : (parseNum(mov.kmViaje, 0) * COSTO_POR_KM));
+                const egresoVenta = obtenerCostoHistoricoVenta(mov) + ((mov.costoViaje !== undefined) ? parseNum(mov.costoViaje, 0) : (parseNum(mov.kmViaje, 0) * COSTO_POR_KM));
                 entradas += ingreso;
                 salidas += egresoVenta;
 
@@ -1349,10 +1446,28 @@
         }
     });
 
-    // Proyección Mensual con Gas (25 kg), Horneadas y Reposición de Mercadería
+    // Guardar kilos y precio del cilindro de gas
+    document.getElementById('btn-guardar-config-gas').addEventListener('click', async () => {
+        try {
+            const kilos = Math.max(0.1, parseNum(document.getElementById('proy-kilos-gas').value, DEFAULT_KILOS_CILINDRO));
+            const precio = Math.max(0, parseNum(document.getElementById('proy-precio-gas').value, DEFAULT_PRECIO_CILINDRO));
+            await update(ref(db, 'configFlujo'), {
+                kilosCilindroGas: kilos,
+                precioCilindroGas: precio
+            });
+            mostrarAlerta(`Gas actualizado a cilindro de ${fmtNum(kilos, 1)} kg por ${formatCLP(precio)} (aplica a cálculos actuales y futuros).`);
+        } catch (err) {
+            mostrarAlerta('Error al guardar configuración de gas: ' + err.message, 'danger');
+        }
+    });
+
+    // Proyección Mensual con Gas, Horneadas y Reposición de Mercadería
     function calcularProyeccionMensual() {
+        actualizarTextosGas();
         const selectProy = document.getElementById('proy-receta');
         const opt = selectProy.selectedOptions[0];
+
+        const { gramos: gramosCilindro, precioPorGramo } = getParametrosGasActuales();
 
         const dias = parseNum(document.getElementById('proy-dias').value, 0);
         const panesDia = parseNum(document.getElementById('proy-panes-dia').value, 0);
@@ -1369,14 +1484,14 @@
 
         const minutosTanda = calcularMinutosHorno(esCompletoProy, panesTanda);
         const gramosGasTanda = minutosTanda * gasGMin;
-        const costoGasTanda = gramosGasTanda * PRECIO_GAS_POR_GRAMO;
-        const horneadasPorCilindro = gramosGasTanda > 0 ? Math.floor(GRAMOS_CILINDRO_GAS / gramosGasTanda) : 0;
+        const costoGasTanda = gramosGasTanda * precioPorGramo;
+        const horneadasPorCilindro = (gramosGasTanda > 0 && gramosCilindro > 0) ? Math.floor(gramosCilindro / gramosGasTanda) : 0;
 
         const unidadesMes = dias * panesDia;
         const tandasMes = unidadesMes / panesTanda;
         const gramosGasMes = tandasMes * gramosGasTanda;
-        const cilindrosMes = gramosGasMes / GRAMOS_CILINDRO_GAS;
-        const costoGasMes = gramosGasMes * PRECIO_GAS_POR_GRAMO;
+        const cilindrosMes = gramosCilindro > 0 ? (gramosGasMes / gramosCilindro) : 0;
+        const costoGasMes = gramosGasMes * precioPorGramo;
 
         const reposicionInsumosMes = unidadesMes * insumosPorPan;
         const transporteMes = dias * kmDia * COSTO_POR_KM;
@@ -1422,7 +1537,7 @@
         calcularProyeccionMensual();
     });
 
-    ['proy-dias', 'proy-panes-dia', 'proy-panes-tanda', 'proy-gas-gmin', 'proy-km-dia', 'proy-fijos', 'proy-precio', 'proy-insumos-pan'].forEach(id => {
+    ['proy-kilos-gas', 'proy-precio-gas', 'proy-dias', 'proy-panes-dia', 'proy-panes-tanda', 'proy-gas-gmin', 'proy-km-dia', 'proy-fijos', 'proy-precio', 'proy-insumos-pan'].forEach(id => {
         document.getElementById(id).addEventListener('input', calcularProyeccionMensual);
     });
 
@@ -1448,7 +1563,7 @@
             title.textContent = 'Detalle de Costos de Producción y Gastos';
             body.innerHTML = `
                 <ul class="list-group list-group-flush">
-                    <li class="list-group-item d-flex justify-content-between"><span>Costo de producción vendido (insumos + gas)</span><strong>${formatCLP(resumenKPI.costoProduccion)}</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>Costo histórico de producción vendido (insumos + gas)</span><strong>${formatCLP(resumenKPI.costoProduccion)}</strong></li>
                     <li class="list-group-item d-flex justify-content-between"><span>Gastos operativos registrados</span><strong>${formatCLP(resumenKPI.gastosOperativos)}</strong></li>
                     <li class="list-group-item d-flex justify-content-between bg-light fw-bold text-danger"><span>Total Costos + Gastos (sin transporte)</span><span>${formatCLP(resumenKPI.egresosSinTransporte)}</span></li>
                 </ul>
@@ -1490,7 +1605,7 @@
         modalDetalle.show();
     };
 
-    // 1. Insumos (Crear + Editar sincronizando costo unitario y costo total)
+    // 1. Insumos (Crear + Editar)
     document.getElementById('form-insumo').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
@@ -1599,7 +1714,7 @@
 
             await update(ref(db, `insumos/${id}`), { nombre, stock, unidad, costoUnitario });
             modalEditarInsumo.hide();
-            mostrarAlerta(`Insumo "${nombre}" y su costo fueron actualizados.`);
+            mostrarAlerta(`Insumo "${nombre}" actualizado sin alterar ventas anteriores.`);
         } catch (err) {
             mostrarAlerta('Error al actualizar insumo: ' + err.message, 'danger');
         }
@@ -1697,7 +1812,7 @@
                     esCompleto,
                     ingredientes
                 });
-                mostrarAlerta(`Receta "${nombre}" actualizada.`);
+                mostrarAlerta(`Receta "${nombre}" actualizada (ventas anteriores no cambian).`);
             } else {
                 await set(push(ref(db, 'recetas')), {
                     nombre,
@@ -1717,7 +1832,7 @@
         }
     });
 
-    // 3. Producción
+    // 3. Producción (guarda snapshot de costo unitario de esa tanda)
     const prodRecetaSelect = document.getElementById('prod-receta');
     const prodCantInput = document.getElementById('prod-cantidad');
 
@@ -1725,9 +1840,9 @@
         const recId = prodRecetaSelect.value;
         const cant = parseNum(prodCantInput.value, 0);
         if (recId && state.recetas[recId] && cant > 0) {
-            const calc = calcularCostoProduccion(state.recetas[recId], cant);
+            const calc = calcularCostoProduccionActual(state.recetas[recId], cant);
             document.getElementById('prod-detalle-horno').textContent =
-                `Horno: ${calc.minutos} min | Gas: ${formatCLP(calc.gas)} | Costo tanda: ${formatCLP(calc.total)}`;
+                `Horno: ${calc.minutos} min | Gas: ${formatCLP(calc.gas)} | Costo tanda: ${formatCLP(calc.total)} (${formatCLP(calc.porUnidad)}/u)`;
         } else {
             document.getElementById('prod-detalle-horno').textContent = 'Horno: 25 min | Gas: $0 | Costo tanda: $0';
         }
@@ -1754,23 +1869,35 @@
                 }
             }
 
+            const calcTanda = calcularCostoProduccionActual(receta, cantidadProducida);
+            const stockAnterior = parseNum(receta.stockTerminado, 0);
+            const costoUnitAnterior = (receta.ultimoCostoUnitario !== undefined && receta.ultimoCostoUnitario !== null)
+                ? parseNum(receta.ultimoCostoUnitario, calcTanda.porUnidad)
+                : calcTanda.porUnidad;
+
+            const nuevoStock = stockAnterior + cantidadProducida;
+            const nuevoCostoUnitario = nuevoStock > 0
+                ? (((stockAnterior * costoUnitAnterior) + calcTanda.total) / nuevoStock)
+                : calcTanda.porUnidad;
+
             const updates = {};
             (receta.ingredientes || []).forEach(ing => {
                 const insumo = state.insumos[ing.insumoId];
                 updates[`insumos/${ing.insumoId}/stock`] = Math.max(0, parseNum(insumo.stock, 0) - (parseNum(ing.cantidad, 0) * factor));
             });
-            updates[`recetas/${recetaId}/stockTerminado`] = parseNum(receta.stockTerminado, 0) + cantidadProducida;
+            updates[`recetas/${recetaId}/stockTerminado`] = nuevoStock;
+            updates[`recetas/${recetaId}/ultimoCostoUnitario`] = nuevoCostoUnitario;
 
             await update(ref(db), updates);
             e.target.reset();
             actualizarEstimadoProduccion();
-            mostrarAlerta(`Producción registrada: +${cantidadProducida} ${receta.nombre}.`);
+            mostrarAlerta(`Producción registrada: +${cantidadProducida} ${receta.nombre} (Costo tanda: ${formatCLP(calcTanda.total)}).`);
         } catch (err) {
             mostrarAlerta('Error al registrar producción: ' + err.message, 'danger');
         }
     });
 
-    // 4. Venta + Transporte + Edición de Venta
+    // 4. Venta + Transporte + Edición de Venta (conserva costo histórico)
     const ventaKmInput = document.getElementById('venta-km');
     ventaKmInput.addEventListener('input', () => {
         const km = parseNum(ventaKmInput.value, 0);
@@ -1800,7 +1927,11 @@
                 return;
             }
 
-            const calc = calcularCostoProduccion(receta, cantidad);
+            const costoUnitSnapshot = (receta.ultimoCostoUnitario !== undefined && receta.ultimoCostoUnitario !== null)
+                ? parseNum(receta.ultimoCostoUnitario, 0)
+                : calcularCostoProduccionActual(receta, parseNum(receta.rendimiento, 60) || 60).porUnidad;
+
+            const costoProduccionTotal = costoUnitSnapshot * cantidad;
             const montoTotal = cantidad * precioUnit;
             const costoViaje = kmViaje * COSTO_POR_KM;
 
@@ -1816,7 +1947,8 @@
                 cantidad,
                 precioUnit,
                 montoTotal,
-                costoProduccionTotal: calc.total,
+                costoUnitarioSnapshot,
+                costoProduccionTotal,
                 kmViaje,
                 costoViaje,
                 cliente
@@ -1889,17 +2021,15 @@
                 updates[`recetas/${recetaId}/stockTerminado`] = stockResultante;
             }
 
-            const cantAnterior = parseNum(movActual.cantidad, 0);
-            const costoProd = receta
-                ? calcularCostoProduccion(receta, nuevaCantidad).total
-                : (cantAnterior > 0 ? (parseNum(movActual.costoProduccionTotal, 0) / cantAnterior) * nuevaCantidad : parseNum(movActual.costoProduccionTotal, 0));
+            // Mantiene el costo histórico de esa venta por unidad (no cambia si hoy subió/bajó el gas o un insumo)
+            const costoProdHistorico = obtenerCostoHistoricoVenta(movActual, nuevaCantidad);
 
             updates[`movimientos/${id}`] = {
                 ...movActual,
                 cantidad: nuevaCantidad,
                 precioUnit: nuevoPrecio,
                 montoTotal: nuevaCantidad * nuevoPrecio,
-                costoProduccionTotal: costoProd,
+                costoProduccionTotal: costoProdHistorico,
                 kmViaje: nuevoKm,
                 costoViaje: nuevoKm * COSTO_POR_KM,
                 cliente: nuevoCliente
@@ -1907,7 +2037,7 @@
 
             await update(ref(db), updates);
             modalEditarVenta.hide();
-            mostrarAlerta('Venta actualizada correctamente.');
+            mostrarAlerta('Venta actualizada conservando su costo histórico.');
         } catch (err) {
             mostrarAlerta('Error al actualizar la venta: ' + err.message, 'danger');
         }
