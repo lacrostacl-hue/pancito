@@ -101,9 +101,14 @@
                 <small class="text-warning fw-normal" style="font-size: 0.72rem;">Panel de Producción y Finanzas</small>
             </div>
         </a>
-        <span class="badge rounded-pill bg-dark bg-opacity-50 px-3 py-2" id="connection-status">
-            <i class="bi bi-circle-fill text-warning me-1"></i> Conectando...
-        </span>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="badge rounded-pill bg-dark bg-opacity-50 px-3 py-2" id="connection-status">
+                <i class="bi bi-circle-fill text-warning me-1"></i> Conectando...
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-semibold" onclick="resetearTodoACero()" title="Llevar todos los datos a cero">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Todo a Cero
+            </button>
+        </div>
     </div>
 </nav>
 
@@ -306,10 +311,10 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header bg-white fw-bold">
-                            <i class="bi bi-clock-history me-1 text-muted"></i> Historial de Ventas y Gastos
+                            <i class="bi bi-clock-history me-1 text-muted"></i> Historial Detallado de Ventas y Gastos
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
+                            <table class="table table-hover align-middle mb-0 small">
                                 <thead class="table-light">
                                     <tr>
                                         <th>Fecha</th>
@@ -318,7 +323,9 @@
                                         <th>Unid.</th>
                                         <th>Costo Prod.</th>
                                         <th>Transporte</th>
-                                        <th>Monto</th>
+                                        <th>Precio / Venta</th>
+                                        <th>Utilidad ($)</th>
+                                        <th>Margen (%)</th>
                                         <th class="text-end">Acciones</th>
                                     </tr>
                                 </thead>
@@ -502,7 +509,7 @@
                                         <th>Stock</th>
                                         <th>Costo Unit.</th>
                                         <th>Valor Total</th>
-                                        <th></th>
+                                        <th class="text-end">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabla-insumos"></tbody>
@@ -627,7 +634,6 @@
                                 </div>
                             </div>
 
-                            <!-- Autonomía de Cilindro de Gas (25 kg) -->
                             <div class="p-3 rounded-3 mb-3 small border bg-white">
                                 <div class="fw-bold text-dark mb-1">
                                     <i class="bi bi-fire text-danger me-1"></i> Autonomía Gas (Cilindro 25 kg = $25.000)
@@ -646,7 +652,6 @@
                                 </div>
                             </div>
 
-                            <!-- Reposición de Mercadería y Resultado -->
                             <div class="p-3 bg-light rounded-3 small">
                                 <div class="d-flex justify-content-between mb-1">
                                     <span>Unidades proyectadas al mes:</span>
@@ -688,6 +693,49 @@
             </div>
         </div>
 
+    </div>
+</div>
+
+<!-- Modal Editar Insumo -->
+<div class="modal fade" id="modalEditarInsumo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header bg-primary text-white rounded-top-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1"></i> Editar Insumo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="form-editar-insumo">
+                <div class="modal-body">
+                    <input type="hidden" id="edit-insumo-id">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre del Insumo</label>
+                        <input type="text" class="form-control" id="edit-insumo-nombre" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Stock Disponible</label>
+                            <input type="number" step="any" min="0" class="form-control" id="edit-insumo-stock" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Unidad</label>
+                            <select class="form-select" id="edit-insumo-unidad">
+                                <option value="g">Gramos (g)</option>
+                                <option value="cc">Mililitros (cc)</option>
+                                <option value="unid">Unidades</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Costo Unitario ($ por unidad)</label>
+                        <input type="number" step="any" min="0" class="form-control" id="edit-insumo-costo-unit" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold">Guardar Insumo</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -740,6 +788,46 @@
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-success fw-bold">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Gasto -->
+<div class="modal fade" id="modalEditarGasto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header bg-danger text-white rounded-top-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-1"></i> Editar Gasto Operativo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="form-editar-gasto">
+                <div class="modal-body">
+                    <input type="hidden" id="edit-gasto-id">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Descripción del Gasto</label>
+                        <input type="text" class="form-control" id="edit-gasto-desc" required>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Categoría</label>
+                            <select class="form-select" id="edit-gasto-cat">
+                                <option value="Empaque">Empaque / Bolsas</option>
+                                <option value="Gas">Gas / Horno</option>
+                                <option value="Servicios">Electricidad / Agua</option>
+                                <option value="Otros">Otros Gastos</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Monto Total ($)</label>
+                            <input type="number" class="form-control" id="edit-gasto-monto" min="1" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger fw-bold">Guardar Gasto</button>
                 </div>
             </form>
         </div>
@@ -807,6 +895,8 @@
 
     const modalDetalle = new bootstrap.Modal(document.getElementById('modalDetalleKPI'));
     const modalEditarVenta = new bootstrap.Modal(document.getElementById('modalEditarVenta'));
+    const modalEditarInsumo = new bootstrap.Modal(document.getElementById('modalEditarInsumo'));
+    const modalEditarGasto = new bootstrap.Modal(document.getElementById('modalEditarGasto'));
     const formatCLP = (num) => '$' + Math.round(num || 0).toLocaleString('es-CL');
 
     const hoy = new Date();
@@ -821,6 +911,24 @@
         box.classList.remove('d-none');
     }
     window.cerrarAlerta = () => document.getElementById('alert-box').classList.add('d-none');
+
+    window.resetearTodoACero = async () => {
+        if (!confirm('¿Seguro que quieres llevar TODO a cero? Se borrarán insumos, recetas, ventas, gastos y saldo inicial.')) return;
+        if (!confirm('Segunda confirmación: esta acción limpiará toda la base de datos de La Crosta.cl. ¿Continuar?')) return;
+
+        try {
+            await set(ref(db, '/'), {
+                insumos: null,
+                recetas: null,
+                movimientos: null,
+                configFlujo: { saldoInicial: 0 }
+            });
+            resetearFormularioReceta();
+            mostrarAlerta('Todo llevado a cero correctamente.', 'warning');
+        } catch (err) {
+            mostrarAlerta('Error al llevar todo a cero: ' + err.message, 'danger');
+        }
+    };
 
     function obtenerGasGMin(receta) {
         if (receta && typeof receta.gasGMin === 'number' && !isNaN(receta.gasGMin)) {
@@ -917,8 +1025,11 @@
                     <td><span class="badge bg-secondary">${Number(item.stock).toLocaleString('es-CL')} ${item.unidad}</span></td>
                     <td>$${Number(item.costoUnitario).toFixed(2)}/${item.unidad}</td>
                     <td class="fw-bold">${formatCLP(valorStock)}</td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarInsumo('${id}')">
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" onclick="abrirEditarInsumo('${id}')" title="Editar insumo">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarInsumo('${id}')" title="Eliminar insumo">
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>
@@ -1053,11 +1164,14 @@
             });
 
             if (mov.tipo === 'venta') {
+                const montoTotal = mov.montoTotal || 0;
                 const costoProd = mov.costoProduccionTotal || 0;
                 const km = mov.kmViaje || 0;
                 const costoViaje = (mov.costoViaje !== undefined) ? mov.costoViaje : (km * COSTO_POR_KM);
+                const utilidadVenta = montoTotal - (costoProd + costoViaje);
+                const margenVenta = montoTotal > 0 ? ((utilidadVenta / montoTotal) * 100).toFixed(1) : '0.0';
 
-                totalVentas += mov.montoTotal || 0;
+                totalVentas += montoTotal;
                 totalUnidades += mov.cantidad || 0;
                 totalCostoProd += costoProd;
                 totalTransporte += costoViaje;
@@ -1066,13 +1180,15 @@
 
                 tbody.innerHTML += `
                     <tr>
-                        <td class="small text-nowrap">${fecha}</td>
+                        <td class="text-nowrap">${fecha}</td>
                         <td><span class="badge bg-success">Venta</span></td>
                         <td>${mov.detalle} ${mov.cliente ? `<small class="text-muted">(${mov.cliente})</small>` : ''}</td>
                         <td>${mov.cantidad}</td>
-                        <td class="text-muted">${formatCLP(costoProd)}</td>
+                        <td class="text-danger fw-semibold">${formatCLP(costoProd)}</td>
                         <td class="text-info fw-semibold">${km > 0 ? `${km} km (${formatCLP(costoViaje)})` : '$0'}</td>
-                        <td class="fw-bold text-success">+${formatCLP(mov.montoTotal)}</td>
+                        <td class="fw-bold text-success">${formatCLP(montoTotal)}</td>
+                        <td class="fw-bold ${utilidadVenta >= 0 ? 'text-primary' : 'text-danger'}">${formatCLP(utilidadVenta)}</td>
+                        <td class="fw-semibold">${margenVenta}%</td>
                         <td class="text-end text-nowrap">
                             <button class="btn btn-sm btn-outline-primary" onclick="abrirEditarVenta('${id}')" title="Editar venta">
                                 <i class="bi bi-pencil-square"></i>
@@ -1084,18 +1200,24 @@
                     </tr>
                 `;
             } else if (mov.tipo === 'gasto') {
-                totalGastosOp += mov.montoTotal || 0;
+                const gasto = mov.montoTotal || 0;
+                totalGastosOp += gasto;
 
                 tbody.innerHTML += `
                     <tr>
-                        <td class="small text-nowrap">${fecha}</td>
+                        <td class="text-nowrap">${fecha}</td>
                         <td><span class="badge bg-danger">Gasto</span></td>
                         <td>${mov.detalle} <small class="text-muted">[${mov.categoria}]</small></td>
                         <td>-</td>
                         <td>-</td>
                         <td>-</td>
-                        <td class="fw-bold text-danger">-${formatCLP(mov.montoTotal)}</td>
+                        <td class="fw-bold text-danger">-${formatCLP(gasto)}</td>
+                        <td class="text-danger fw-semibold">-${formatCLP(gasto)}</td>
+                        <td>-</td>
                         <td class="text-end text-nowrap">
+                            <button class="btn btn-sm btn-outline-primary" onclick="abrirEditarGasto('${id}')" title="Editar gasto">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
                             <button class="btn btn-sm btn-outline-danger" onclick="eliminarMovimiento('${id}')" title="Eliminar gasto">
                                 <i class="bi bi-trash"></i>
                             </button>
@@ -1349,7 +1471,7 @@
         modalDetalle.show();
     };
 
-    // 1. Insumos
+    // 1. Insumos (Crear + Editar)
     document.getElementById('form-insumo').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
@@ -1381,6 +1503,38 @@
             mostrarAlerta(`Insumo "${nombre}" guardado en inventario.`);
         } catch (err) {
             mostrarAlerta('Error al guardar insumo: ' + err.message, 'danger');
+        }
+    });
+
+    window.abrirEditarInsumo = (id) => {
+        const ins = state.insumos[id];
+        if (!ins) return;
+
+        document.getElementById('edit-insumo-id').value = id;
+        document.getElementById('edit-insumo-nombre').value = ins.nombre || '';
+        document.getElementById('edit-insumo-stock').value = ins.stock ?? 0;
+        document.getElementById('edit-insumo-unidad').value = ins.unidad || 'g';
+        document.getElementById('edit-insumo-costo-unit').value = ins.costoUnitario ?? 0;
+
+        modalEditarInsumo.show();
+    };
+
+    document.getElementById('form-editar-insumo').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const id = document.getElementById('edit-insumo-id').value;
+            if (!state.insumos[id]) return;
+
+            const nombre = document.getElementById('edit-insumo-nombre').value.trim();
+            const stock = parseFloat(document.getElementById('edit-insumo-stock').value) || 0;
+            const unidad = document.getElementById('edit-insumo-unidad').value;
+            const costoUnitario = parseFloat(document.getElementById('edit-insumo-costo-unit').value) || 0;
+
+            await update(ref(db, `insumos/${id}`), { nombre, stock, unidad, costoUnitario });
+            modalEditarInsumo.hide();
+            mostrarAlerta(`Insumo "${nombre}" actualizado.`);
+        } catch (err) {
+            mostrarAlerta('Error al actualizar insumo: ' + err.message, 'danger');
         }
     });
 
@@ -1690,7 +1844,7 @@
         }
     });
 
-    // 5. Gasto Operativo
+    // 5. Gasto Operativo (Crear + Editar)
     document.getElementById('form-gasto').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
@@ -1710,6 +1864,43 @@
             mostrarAlerta('Gasto registrado.');
         } catch (err) {
             mostrarAlerta('Error al registrar gasto: ' + err.message, 'danger');
+        }
+    });
+
+    window.abrirEditarGasto = (id) => {
+        const mov = state.movimientos[id];
+        if (!mov || mov.tipo !== 'gasto') return;
+
+        document.getElementById('edit-gasto-id').value = id;
+        document.getElementById('edit-gasto-desc').value = mov.detalle || '';
+        document.getElementById('edit-gasto-cat').value = mov.categoria || 'Otros';
+        document.getElementById('edit-gasto-monto').value = mov.montoTotal || 0;
+
+        modalEditarGasto.show();
+    };
+
+    document.getElementById('form-editar-gasto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const id = document.getElementById('edit-gasto-id').value;
+            const movActual = state.movimientos[id];
+            if (!movActual || movActual.tipo !== 'gasto') return;
+
+            const detalle = document.getElementById('edit-gasto-desc').value.trim();
+            const categoria = document.getElementById('edit-gasto-cat').value;
+            const montoTotal = parseFloat(document.getElementById('edit-gasto-monto').value) || 0;
+
+            await update(ref(db, `movimientos/${id}`), {
+                ...movActual,
+                detalle,
+                categoria,
+                montoTotal
+            });
+
+            modalEditarGasto.hide();
+            mostrarAlerta('Gasto actualizado.');
+        } catch (err) {
+            mostrarAlerta('Error al actualizar gasto: ' + err.message, 'danger');
         }
     });
 
