@@ -1369,7 +1369,6 @@
         document.getElementById('kpi-margen').textContent = `Margen: ${margen}%`;
     }
 
-    // Flujo de Caja Mensual
     function renderFlujoCajaMensual() {
         const mesSeleccionado = flujoMesInput.value || mesActualStr;
         const saldoInicial = parseNum(state.configFlujo?.saldoInicial, 0);
@@ -1893,70 +1892,80 @@
         }
     });
 
-    // 4. Venta + Transporte + Edición de Venta
-    const ventaKmInput = document.getElementById('venta-km');
-    ventaKmInput.addEventListener('input', () => {
-        const km = parseNum(ventaKmInput.value, 0);
-        document.getElementById('venta-costo-km').textContent = `Transporte: ${formatCLP(km * COSTO_POR_KM)}`;
+    // 4. Venta + Transporte + Edición de Venta (sin referencias a variables externas indefinidas)
+    const oldFormVenta = document.getElementById('form-venta');
+    const cleanFormVenta = oldFormVenta.cloneNode(true);
+    oldFormVenta.parentNode.replaceChild(cleanFormVenta, oldFormVenta);
+
+    cleanFormVenta.querySelector('#venta-km').addEventListener('input', (ev) => {
+        const km = parseNum(ev.target.value, 0);
+        cleanFormVenta.querySelector('#venta-costo-km').textContent = `Transporte: ${formatCLP(km * COSTO_POR_KM)}`;
     });
 
-    document.getElementById('venta-producto').addEventListener('change', (e) => {
-        const opt = e.target.selectedOptions[0];
+    cleanFormVenta.querySelector('#venta-producto').addEventListener('change', (ev) => {
+        const opt = ev.target.selectedOptions[0];
         if (opt && opt.dataset.precio) {
-            document.getElementById('venta-precio').value = opt.dataset.precio;
-            document.getElementById('venta-cantidad').max = opt.dataset.stock;
+            cleanFormVenta.querySelector('#venta-precio').value = opt.dataset.precio;
+            cleanFormVenta.querySelector('#venta-cantidad').max = opt.dataset.stock;
         }
     });
 
-    document.getElementById('form-venta').addEventListener('submit', async (e) => {
+    cleanFormVenta.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-            const recetaId = document.getElementById('venta-producto').value;
-            const cantidad = parseNum(document.getElementById('venta-cantidad').value, 0);
-            const precioUnit = parseNum(document.getElementById('venta-precio').value, 0);
-            const cliente = document.getElementById('venta-cliente').value.trim();
-            const kmViaje = parseNum(document.getElementById('venta-km').value, 0);
+            const recetaId = cleanFormVenta.querySelector('#venta-producto').value;
+            const cantidad = parseNum(cleanFormVenta.querySelector('#venta-cantidad').value, 0);
+            const precioUnit = parseNum(cleanFormVenta.querySelector('#venta-precio').value, 0);
+            const cliente = cleanFormVenta.querySelector('#venta-cliente').value.trim();
+            const kmViaje = parseNum(cleanFormVenta.querySelector('#venta-km').value, 0);
 
             const receta = state.recetas[recetaId];
-            if (!receta || parseNum(receta.stockTerminado, 0) < cantidad) {
+            if (!receta) {
+                mostrarAlerta('Selecciona un producto válido.', 'warning');
+                return;
+            }
+
+            const stockDisp = parseNum(receta.stockTerminado, 0);
+            if (cantidad <= 0 || stockDisp < cantidad) {
                 mostrarAlerta('Stock terminado insuficiente para esta venta.', 'warning');
                 return;
             }
 
             const rend = parseNum(receta.rendimiento, 60) || 60;
-            const costoUnitSnapshot = (receta.ultimoCostoUnitario !== undefined && receta.ultimoCostoUnitario !== null)
+            const unitCost = (receta.ultimoCostoUnitario !== undefined && receta.ultimoCostoUnitario !== null)
                 ? parseNum(receta.ultimoCostoUnitario, 0)
                 : parseNum(calcularCostoProduccionActual(receta, rend).porUnidad, 0);
 
-            const costoProduccionTotal = parseNum(costoUnitSnapshot * cantidad, 0);
-            const montoTotal = parseNum(cantidad * precioUnit, 0);
-            const costoViaje = parseNum(kmViaje * COSTO_POR_KM, 0);
+            const prodCost = parseNum(unitCost * cantidad, 0);
+            const saleTotal = parseNum(cantidad * precioUnit, 0);
+            const tripCost = parseNum(kmViaje * COSTO_POR_KM, 0);
 
             await update(ref(db, `recetas/${recetaId}`), {
-                stockTerminado: Math.max(0, parseNum(receta.stockTerminado, 0) - cantidad)
+                stockTerminado: Math.max(0, stockDisp - cantidad)
             });
 
-            await set(push(ref(db, 'movimientos')), {
+            const nuevoMovRef = push(ref(db, 'movimientos'));
+            await set(nuevoMovRef, {
                 tipo: 'venta',
-                recetaId,
+                recetaId: recetaId,
                 fecha: Date.now(),
-                detalle: receta.nombre,
-                cantidad,
-                precioUnit,
-                montoTotal,
-                costoUnitarioSnapshot,
-                costoProduccionTotal,
-                kmViaje,
-                costoViaje,
-                cliente
+                detalle: String(receta.nombre || 'Producto'),
+                cantidad: cantidad,
+                precioUnit: precioUnit,
+                montoTotal: saleTotal,
+                costoUnitarioSnapshot: unitCost,
+                costoProduccionTotal: prodCost,
+                kmViaje: kmViaje,
+                costoViaje: tripCost,
+                cliente: cliente
             });
 
-            e.target.reset();
-            document.getElementById('venta-km').value = 0;
-            document.getElementById('venta-costo-km').textContent = 'Transporte: $0';
+            cleanFormVenta.reset();
+            cleanFormVenta.querySelector('#venta-km').value = 0;
+            cleanFormVenta.querySelector('#venta-costo-km').textContent = 'Transporte: $0';
             mostrarAlerta(`Venta registrada (${cantidad} unid.).`);
         } catch (err) {
-            mostrarAlerta('Error al registrar venta: ' + err.message, 'danger');
+            mostrarAlerta('Error al registrar venta: ' + (err && err.message ? err.message : String(err)), 'danger');
         }
     });
 
